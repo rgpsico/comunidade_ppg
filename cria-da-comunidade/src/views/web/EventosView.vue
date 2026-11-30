@@ -4,7 +4,7 @@
       <div>
         <div class="eyebrow">🎉 eventos</div>
         <h1 class="page-title display">Rola na <span class="text-gradient-orange">comunidade</span></h1>
-        <p class="page-sub">62 eventos · Novembro 2026 · Complexo do Alemão e arredores</p>
+        <p class="page-sub">62 eventos · Novembro 2026 · na comunidade e arredores</p>
       </div>
       <button class="ghost-btn">+ Criar evento</button>
     </div>

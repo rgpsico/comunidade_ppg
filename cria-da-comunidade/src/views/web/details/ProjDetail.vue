@@ -10,7 +10,7 @@
         <div class="ph-tag" :style="{ color: proj.color }">{{ proj.tag }} · {{ proj.yearsActive }} anos</div>
         <h1 class="ph-title display">{{ proj.name }}</h1>
         <div class="ph-meta">
-          <span>📍 Complexo do Alemão</span>
+          <span>📍 Cantagalo</span>
           <span>👥 {{ proj.impact }} {{ proj.impactLabel }}</span>
           <span>🗓 {{ proj.yearsActive }} anos de atuação</span>
         </div>

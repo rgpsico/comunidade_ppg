@@ -17,7 +17,7 @@
         <h1 class="hero-title display">
           Tudo que acontece na <span class="text-gradient-orange">comunidade</span> em um só lugar.
         </h1>
-        <p class="hero-sub">Profissionais, eventos, projetos sociais e oportunidades — do Alemão pro mundo.</p>
+        <p class="hero-sub">Profissionais, eventos, projetos sociais e oportunidades — do morro pro mundo.</p>
         <div class="hero-search">
           <svg width="16" height="16" fill="none" stroke="var(--muted)" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
