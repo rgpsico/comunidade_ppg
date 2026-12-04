@@ -158,7 +158,7 @@ function onAvatarClick() {
   position: sticky;
   top: 0;
   height: var(--tb-h);
-  background: rgba(13,11,9,0.85);
+  background: rgba(255,248,240,0.88);
   backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--line);
   display: flex;
@@ -215,7 +215,7 @@ function onAvatarClick() {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 14px;
-  box-shadow: 0 16px 40px -8px rgba(0,0,0,0.6);
+  box-shadow: 0 16px 40px -8px rgba(92,55,25,0.18);
   overflow: hidden;
   z-index: 200;
 }
@@ -253,7 +253,7 @@ function onAvatarClick() {
   transition: background 0.15s;
   border-radius: 0;
 }
-.community-option:hover { background: rgba(245,240,232,0.04); }
+.community-option:hover { background: rgba(92,55,25,0.04); }
 .community-option.active { background: rgba(255,94,26,0.08); }
 
 .option-av {
@@ -446,8 +446,12 @@ function onAvatarClick() {
   .search-kbd { display: none; }
   .tb-icon-btn { display: none; }
   .cta-btn { display: none; }
-  .search-wrap { max-width: 100%; }
+  .search-wrap { max-width: 100%; min-width: 0; }
+  .search-input { min-width: 0; width: 100%; }
   .mobile-brand { display: flex; }
   .mobile-avatar { display: flex; }
+}
+@media (max-width: 480px) {
+  .mobile-name { display: none; }
 }
 </style>

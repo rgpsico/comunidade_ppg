@@ -2,17 +2,23 @@
   <div class="home fade-up">
     <!-- Hero -->
     <section class="hero">
-      <div class="skyline">
-        <div v-for="h in skylineHouses" :key="h.id" class="house" :style="h.style">
-          <div v-for="w in h.windows" :key="w" class="window" :style="{ opacity: Math.random() > 0.3 ? 1 : 0.2 }"></div>
+      <div class="sky" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+        <div class="kite k1"><span></span></div>
+        <div class="kite k2"><span></span></div>
+        <div class="morro">
+          <div v-for="h in skylineHouses" :key="h.id" class="house" :style="h.style">
+            <i class="roof" :style="{ background: h.roof }"></i>
+            <div v-for="w in h.windows" :key="w" class="window" :class="{ dark: w % 3 === 1 }"></div>
+          </div>
         </div>
-        <div class="moon"></div>
       </div>
-      <div class="hero-overlay"></div>
       <div class="hero-content">
         <div class="hero-tag">
           <span class="tag-dot"></span>
-          favela viva
+          feito pela comunidade
         </div>
         <h1 class="hero-title display">
           Tudo que acontece na <span class="text-gradient-orange">comunidade</span> em um só lugar.
@@ -50,9 +56,9 @@
     <section class="section">
       <div class="quick-grid">
         <button v-for="action in quickActions" :key="action.label" class="qa-btn">
-          <div class="qa-icon" :style="{ background: action.color + '22' }">{{ action.icon }}</div>
+          <div class="qa-icon" :style="{ background: action.color + '2E' }">{{ action.icon }}</div>
           <span class="qa-label">{{ action.label }}</span>
-          <span class="qa-count">{{ data.loading ? '...' : (action.count || '0') }} ativos</span>
+          <span class="qa-count">{{ data.loading ? '...' : (action.count ? action.count + (action.count === 1 ? ' profissional' : ' profissionais') : 'Seja o primeiro') }}</span>
         </button>
       </div>
     </section>
@@ -292,17 +298,32 @@ const quickActions = computed(() => {
 })
 
 
-const skylineHouses = Array.from({ length: 18 }, (_, i) => ({
-  id: i,
-  style: {
-    left: `${(i / 18) * 100}%`,
-    width: `${40 + Math.random() * 40}px`,
-    height: `${60 + Math.random() * 100}px`,
-    bottom: '0',
-    background: `hsl(${20 + Math.random() * 15}, ${15 + Math.random() * 10}%, ${12 + Math.random() * 8}%)`,
-  },
-  windows: Array.from({ length: Math.floor(Math.random() * 6) + 2 }, (_, j) => j),
-}))
+// Morro colorido do topo: casinhas empilhadas na encosta (valores fixos para não "pular" a cada render)
+const CORES_CASAS = ['#FF7A45', '#FFC83D', '#2BB3F0', '#FF4F8B', '#1FBF5B', '#7C5CFF', '#FF9F1C', '#38D1C5', '#F25C54']
+const TELHADOS = ['#C2410C', '#B45309', '#0E7490', '#BE185D', '#15803D', '#5B21B6']
+function rnd(n: number) { const x = Math.sin(n * 99.13) * 43758.5453; return x - Math.floor(x) }
+const skylineHouses = Array.from({ length: 34 }, (_, i) => {
+  const col = i % 17
+  const fila = Math.floor(i / 17)
+  const x = 44 + col * 3.4 + rnd(i) * 1.2            // % da largura
+  const encosta = Math.sin(((x - 44) / 60) * Math.PI) // 0 nas pontas, 1 no topo do morro
+  const w = 34 + rnd(i + 7) * 26
+  const h = 30 + rnd(i + 3) * 22
+  const bottom = fila === 0 ? encosta * 70 : encosta * 70 + 30 + rnd(i + 11) * 10
+  return {
+    id: i,
+    roof: TELHADOS[i % TELHADOS.length],
+    style: {
+      left: `${x}%`,
+      width: `${w}px`,
+      height: `${h}px`,
+      bottom: `${bottom}px`,
+      background: CORES_CASAS[(i * 5) % CORES_CASAS.length],
+      zIndex: String(fila === 0 ? 3 : 2),
+    },
+    windows: Array.from({ length: 2 + Math.floor(rnd(i + 5) * 3) }, (_, j) => j),
+  }
+})
 </script>
 
 <style scoped>
@@ -310,123 +331,137 @@ const skylineHouses = Array.from({ length: 18 }, (_, i) => ({
 
 /* Hero */
 .hero {
-  height: 360px;
+  height: 380px;
   border-radius: var(--radius-2xl);
   overflow: hidden;
   position: relative;
-  margin-bottom: 32px;
-  background: #0a0806;
+  margin-bottom: 28px;
+  background: linear-gradient(180deg, #9FDCFF 0%, #CDEEFF 45%, #FFF1D6 100%);
+  box-shadow: var(--shadow-hero);
+  isolation: isolate;
 }
-.skyline {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
+.sky { position: absolute; inset: 0; overflow: hidden; }
+.sun {
+  position: absolute; top: 34px; right: 9%;
+  width: 92px; height: 92px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #FFF6B8, #FFC83D 55%, #FF9F1C);
+  box-shadow: 0 0 0 14px rgba(255,200,61,0.18), 0 0 60px 20px rgba(255,190,60,0.45);
+  animation: sol 7s ease-in-out infinite;
+}
+@keyframes sol { 50% { transform: scale(1.05); } }
+.cloud {
+  position: absolute; height: 26px; border-radius: 999px; background: #fff; opacity: 0.9;
+  animation: nuvem 60s linear infinite;
+}
+.cloud::before, .cloud::after { content: ''; position: absolute; background: #fff; border-radius: 50%; }
+.cloud::before { width: 34px; height: 34px; left: 16%; top: -16px; }
+.cloud::after  { width: 26px; height: 26px; left: 50%; top: -10px; }
+.c1 { width: 96px; top: 46px; left: -120px; }
+.c2 { width: 70px; top: 104px; left: -120px; animation-duration: 85s; animation-delay: -42s; opacity: 0.75; }
+@keyframes nuvem { to { transform: translateX(1600px); } }
+.kite {
+  position: absolute; width: 30px; height: 30px; transform: rotate(45deg);
+  border-radius: 4px; animation: pipa 5s ease-in-out infinite;
+}
+.kite span {
+  position: absolute; left: 100%; top: 100%; width: 2px; height: 120px;
+  background: linear-gradient(rgba(42,28,18,0.35), transparent);
+  transform: rotate(-45deg); transform-origin: top left;
+}
+.k1 { top: 40px; right: 30%; background: linear-gradient(135deg, #FF4F8B 50%, #FFC83D 50%); }
+.k2 { top: 96px; right: 22%; width: 22px; height: 22px; background: linear-gradient(135deg, #2BB3F0 50%, #1FBF5B 50%); animation-delay: -2s; }
+@keyframes pipa { 50% { transform: rotate(52deg) translate(-6px, 6px); } }
+.morro {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 100%;
+}
+.morro::before {
+  content: ''; position: absolute; left: 38%; right: -6%; bottom: -40px; height: 170px;
+  background: #7BC67B; border-radius: 50% 50% 0 0 / 100% 100% 0 0; z-index: 1;
 }
 .house {
   position: absolute;
-  border-radius: 4px 4px 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  padding: 8px 4px;
-  gap: 3px;
+  border-radius: 3px 3px 0 0;
+  display: flex; flex-wrap: wrap; align-content: center; justify-content: center;
+  gap: 4px; padding: 6px;
+  box-shadow: inset 0 -6px 0 rgba(0,0,0,0.08);
 }
-.window {
-  width: 6px; height: 7px;
-  background: rgba(255, 210, 63, 0.6);
-  border-radius: 1px;
-}
-.moon {
-  position: absolute;
-  top: 32px; right: 80px;
-  width: 48px; height: 48px;
-  background: radial-gradient(circle at 40% 40%, #FFD23F, #F0B81B);
-  border-radius: 50%;
-  box-shadow: 0 0 30px rgba(255,210,63,0.3);
-}
+.roof { position: absolute; left: -2px; right: -2px; top: -4px; height: 5px; border-radius: 2px; }
+.window { width: 7px; height: 8px; background: rgba(255,255,255,0.85); border-radius: 2px; }
+.window.dark { background: rgba(42,28,18,0.35); }
 .hero-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.8) 100%);
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,248,240,0.92) 0%, rgba(255,248,240,0.7) 38%, rgba(255,248,240,0) 62%);
 }
 .hero-content {
   position: absolute;
-  bottom: 60px; left: 40px;
-  right: 200px;
-  z-index: 2;
+  top: 50%; transform: translateY(-50%); left: 44px;
+  max-width: 560px;
+  z-index: 5;
 }
 .hero-tag {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  background: rgba(0,0,0,0.5);
-  border: 1px solid rgba(255,94,26,0.3);
+  gap: 8px;
+  padding: 6px 14px;
+  background: #fff;
   border-radius: 999px;
-  font-family: var(--mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--orange);
-  margin-bottom: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--orange-deep);
+  margin-bottom: 16px;
+  box-shadow: 0 6px 16px -6px rgba(255,94,26,0.45);
 }
 .tag-dot {
-  width: 6px; height: 6px;
-  background: var(--orange);
+  width: 8px; height: 8px;
+  background: var(--green);
   border-radius: 50%;
   animation: pulse-dot 1.6s ease-out infinite;
-  color: var(--orange);
+  color: var(--green);
 }
 .hero-title {
-  font-size: clamp(28px, 3.5vw, 52px);
+  font-size: clamp(30px, 3.6vw, 52px);
   font-weight: 800;
-  color: white;
-  margin-bottom: 10px;
-  line-height: 1.05;
+  color: var(--cream);
+  margin-bottom: 12px;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
 }
-.hero-sub { font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 20px; }
+.hero-sub { font-size: 16px; color: #5B4A3C; margin-bottom: 22px; max-width: 40ch; }
 .hero-search {
   display: flex;
   align-items: center;
   gap: 10px;
   max-width: 480px;
-  padding: 0 14px;
-  height: 46px;
-  background: rgba(255,255,255,0.08);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.15);
-  border-radius: 12px;
-  transition: border-color 0.2s;
+  padding: 0 8px 0 16px;
+  height: 54px;
+  background: #fff;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  box-shadow: 0 12px 30px -12px rgba(92,55,25,0.35);
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.hero-search:focus-within { border-color: var(--orange); }
+.hero-search:focus-within { border-color: var(--orange); box-shadow: 0 0 0 5px rgba(255,94,26,0.15); }
 .hero-search input {
   flex: 1; background: none; border: none; outline: none;
-  color: white; font-size: 13px;
+  color: var(--cream); font-size: 15px;
 }
-.hero-search input::placeholder { color: rgba(255,255,255,0.5); }
+.hero-search input::placeholder { color: var(--muted); }
 .hero-search-btn {
-  width: 30px; height: 30px;
-  background: var(--orange);
-  border-radius: 8px;
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--orange), #FF8A3D);
+  border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   color: white;
   flex-shrink: 0;
 }
 .hero-stats {
   position: absolute;
-  bottom: 24px; right: 28px;
-  display: flex; gap: 20px;
-  z-index: 2;
+  top: 20px; left: 44px;
+  display: none;
 }
 .hstat { display: flex; flex-direction: column; align-items: flex-end; }
-.hstat-n {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 22px;
-  letter-spacing: -0.03em;
-  color: white;
-}
-.hstat-l { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.5); }
+.hstat-n { font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--cream); }
+.hstat-l { font-size: 10px; color: var(--muted); }
 
 /* Sections */
 .section { margin-bottom: 40px; }
@@ -483,18 +518,19 @@ const skylineHouses = Array.from({ length: 18 }, (_, i) => ({
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 14px 8px;
-  border-radius: var(--radius-md);
+  padding: 16px 8px 14px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--line);
   background: var(--card);
+  box-shadow: 0 6px 18px -12px rgba(92,55,25,0.25);
   cursor: pointer;
   gap: 6px;
   transition: border-color 0.15s, transform 0.15s, background 0.15s;
 }
-.qa-btn:hover { border-color: var(--line-strong); background: var(--card-2); transform: translateY(-2px); }
-.qa-icon { font-size: 24px; }
-.qa-label { font-size: 11px; font-weight: 600; text-align: center; }
-.qa-count { font-family: var(--mono); font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.qa-btn:hover { border-color: rgba(255,94,26,0.35); transform: translateY(-3px); box-shadow: var(--shadow-card); }
+.qa-icon { font-size: 24px; width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center; }
+.qa-label { font-size: 12.5px; font-weight: 700; text-align: center; }
+.qa-count { font-size: 11px; color: var(--muted); }
 
 .pros-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .premium-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 0; }
@@ -540,9 +576,14 @@ const skylineHouses = Array.from({ length: 18 }, (_, i) => ({
 @media (max-width: 768px) {
   .home { padding: 16px; }
 
-  .hero { height: 260px; margin-bottom: 20px; }
-  .hero-content { left: 20px; right: 20px; bottom: 20px; }
-  .hero-title { font-size: 22px; }
+  .hero { height: 340px; margin-bottom: 20px; }
+  .hero-content { left: 18px; right: 18px; top: 22px; transform: none; }
+  .hero-overlay { background: linear-gradient(180deg, rgba(255,248,240,0.9) 0%, rgba(255,248,240,0.6) 55%, rgba(255,248,240,0) 80%); }
+  .hero-title { font-size: 27px; }
+  .hero-search { height: 50px; }
+  .sun { width: 58px; height: 58px; top: auto; bottom: 150px; right: 6%; }
+  .kite, .cloud { display: none; }
+  .morro { transform: scale(0.8); transform-origin: bottom right; }
   .hero-sub { font-size: 13px; display: none; }
   .hero-search { max-width: 100%; }
   .hero-stats { display: none; }

@@ -423,7 +423,7 @@ onUnmounted(() => document.removeEventListener('click', onDocClick))
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 8px;
-  box-shadow: 0 16px 40px -8px rgba(0,0,0,0.5);
+  box-shadow: 0 16px 40px -8px rgba(92,55,25,0.18);
   z-index: 200;
 }
 .share-dropdown-title {
@@ -438,7 +438,7 @@ onUnmounted(() => document.removeEventListener('click', onDocClick))
   color: var(--cream); cursor: pointer;
   transition: background 0.12s; text-decoration: none;
 }
-.share-item:hover { background: rgba(245,240,232,0.06); }
+.share-item:hover { background: rgba(92,55,25,0.06); }
 .share-divider {
   height: 1px; background: var(--line);
   margin: 4px 0;

@@ -565,7 +565,7 @@ const prodsFiltrados = computed(() => {
   padding: 8px;
   min-width: 200px;
   z-index: 200;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  box-shadow: 0 8px 24px rgba(92,55,25,0.18);
 }
 .share-dropdown-title {
   font-size: 11px;
@@ -804,7 +804,7 @@ const prodsFiltrados = computed(() => {
 }
 .prod-card-wrap:hover {
   border-color: rgba(255,94,26,0.2);
-  box-shadow: 0 8px 20px -6px rgba(0,0,0,0.35);
+  box-shadow: 0 8px 20px -6px rgba(92,55,25,0.18);
 }
 .prod-card-wrap :deep(.produto-card) {
   border: none;

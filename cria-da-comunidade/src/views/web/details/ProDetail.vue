@@ -4,7 +4,7 @@
 
     <!-- Hero -->
     <div class="pro-hero">
-      <div class="cover" :style="{ background: `linear-gradient(135deg, ${pro.c1}, ${pro.c2})` }">
+      <div class="cover" :style="{ background: `linear-gradient(135deg, ${pro.c1}, color-mix(in srgb, ${pro.c1} 45%, #FFC83D))` }">
         <div class="cover-pattern"></div>
       </div>
       <div class="hero-body">
@@ -193,7 +193,7 @@ const galleryItems = [
 
 .pro-hero { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-2xl); overflow: visible; margin-bottom: 16px; }
 .cover { height: 180px; position: relative; }
-.cover-pattern { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(0,0,0,0.1) 0, rgba(0,0,0,0.1) 1px, transparent 0, transparent 50%); background-size: 12px 12px; }
+.cover-pattern { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255,255,255,0.18) 0, rgba(255,255,255,0.18) 1px, transparent 0, transparent 50%); background-size: 12px 12px; }
 
 .hero-body { display: flex; align-items: flex-end; gap: 20px; padding: 0 28px 24px; margin-top: -50px; position: relative; z-index: 1; flex-wrap: wrap; }
 .avatar {

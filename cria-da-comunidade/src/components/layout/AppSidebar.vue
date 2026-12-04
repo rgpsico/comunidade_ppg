@@ -193,7 +193,7 @@ const userItems: { view?: WebView; label: string; icon: string; count?: string }
   position: relative;
   user-select: none;
 }
-.nav-item:hover { background: rgba(245,240,232,0.04); color: var(--cream); }
+.nav-item:hover { background: rgba(92,55,25,0.04); color: var(--cream); }
 .nav-item.active { background: rgba(255,94,26,0.10); color: var(--orange); }
 .nav-item.active::before {
   content: "";

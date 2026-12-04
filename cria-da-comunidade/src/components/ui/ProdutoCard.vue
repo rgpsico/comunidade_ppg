@@ -47,7 +47,7 @@ function fmtMoney(val: number): string {
 }
 .produto-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px -6px rgba(0,0,0,0.35);
+  box-shadow: 0 8px 20px -6px rgba(92,55,25,0.18);
   border-color: rgba(255,94,26,0.2);
 }
 

@@ -311,7 +311,7 @@ const flCapaStyle = computed(() => {
 }
 .featured-loja:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 40px -8px rgba(0,0,0,0.4);
+  box-shadow: 0 16px 40px -8px rgba(92,55,25,0.18);
 }
 .fl-capa {
   height: 140px;

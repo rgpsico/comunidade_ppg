@@ -285,7 +285,7 @@ const attendeeAvatars = [
   position: absolute; right: 0; top: calc(100% + 8px);
   background: var(--card-2); border: 1px solid var(--line);
   border-radius: 14px; padding: 8px; min-width: 200px;
-  z-index: 200; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  z-index: 200; box-shadow: 0 8px 24px rgba(92,55,25,0.18);
 }
 .share-dropdown-title {
   font-size: 11px; font-weight: 700; color: var(--muted);

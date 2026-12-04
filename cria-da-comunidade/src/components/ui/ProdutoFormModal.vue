@@ -363,7 +363,7 @@ async function submit() {
   position: absolute; top: 2px; left: 2px;
   width: 16px; height: 16px; border-radius: 50%;
   background: white; transition: transform 0.2s;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  box-shadow: 0 1px 4px rgba(92,55,25,0.18);
 }
 .toggle-switch.on .toggle-knob { transform: translateX(18px); }
 

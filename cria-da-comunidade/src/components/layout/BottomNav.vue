@@ -168,7 +168,7 @@ const drawerItems: { view: WebView; label: string; icon: string }[] = [
   left: 0;
   right: 0;
   height: var(--bn-h);
-  background: rgba(17, 14, 11, 0.96);
+  background: rgba(255,255,255,0.96);
   backdrop-filter: blur(20px);
   border-top: 1px solid var(--line);
   display: none;

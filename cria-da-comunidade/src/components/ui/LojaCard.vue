@@ -89,7 +89,7 @@ const capaStyle = props.loja.capaUrl
 }
 .loja-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 40px -8px rgba(0,0,0,0.4);
+  box-shadow: 0 16px 40px -8px rgba(92,55,25,0.18);
   border-color: rgba(255,94,26,0.3);
 }
 
@@ -145,7 +145,7 @@ const capaStyle = props.loja.capaUrl
   object-fit: cover;
   background: var(--bg-2);
   display: block;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  box-shadow: 0 4px 12px rgba(92,55,25,0.18);
 }
 
 /* ── Info ── */
