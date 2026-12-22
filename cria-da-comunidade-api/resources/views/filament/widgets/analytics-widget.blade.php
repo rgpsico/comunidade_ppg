@@ -159,6 +159,31 @@
             </div>
         </div>
 
+        {{-- ── Cliques no WhatsApp dos profissionais ── --}}
+        <div style="background:#1e2433; border:1px solid rgba(255,255,255,0.07); border-radius:12px; overflow:hidden; margin-bottom:20px;">
+            <div style="display:flex; align-items:center; gap:8px; padding:16px 20px; border-bottom:1px solid rgba(255,255,255,0.06);">
+                <svg width="16" height="16" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+                <p style="font-size:13px; font-weight:700; margin:0; flex:1;">Cliques no WhatsApp dos profissionais</p>
+                <span style="font-size:11px; color:#6b7280;">pessoas = pessoas diferentes · cliques = total (card + perfil)</span>
+            </div>
+            @if($topWhatsapp->isEmpty())
+                <p style="font-size:12px; color:#6b7280; padding:24px; text-align:center;">Nenhum clique no WhatsApp registrado ainda</p>
+            @else
+            @php $maxWa = $topWhatsapp->max('pessoas') ?: 1; @endphp
+            @foreach($topWhatsapp as $i => $item)
+            <div style="display:flex; align-items:center; gap:12px; padding:10px 20px; border-bottom:1px solid rgba(255,255,255,0.04);">
+                <span style="font-size:11px; font-weight:700; color:{{ $i === 0 ? '#22c55e' : '#4b5563' }}; width:16px; text-align:center; flex-shrink:0;">{{ $i + 1 }}</span>
+                <span style="font-size:12px; color:#e5e7eb; flex:2; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="{{ $item->entity_name }}">{{ $item->entity_name ?? '—' }}</span>
+                <div style="flex:1; height:6px; background:rgba(255,255,255,0.08); border-radius:99px; overflow:hidden;">
+                    <div style="height:100%; width:{{ round(($item->pessoas / $maxWa) * 100) }}%; background:#22c55e; border-radius:99px;"></div>
+                </div>
+                <span style="font-size:12px; font-weight:800; color:#22c55e; font-family:monospace; width:80px; text-align:right; flex-shrink:0;">{{ $item->pessoas }} <span style="font-weight:400; color:#9ca3af;">pess.</span></span>
+                <span style="font-size:11px; color:#9ca3af; font-family:monospace; width:80px; text-align:right; flex-shrink:0;">{{ $item->cliques }} cliques</span>
+            </div>
+            @endforeach
+            @endif
+        </div>
+
         {{-- ── Artigos mais lidos ── --}}
         <div style="background:#1e2433; border:1px solid rgba(255,255,255,0.07); border-radius:12px; overflow:hidden; margin-bottom:20px;">
             <div style="display:flex; align-items:center; gap:8px; padding:16px 20px; border-bottom:1px solid rgba(255,255,255,0.06);">

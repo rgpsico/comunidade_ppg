@@ -69,6 +69,16 @@ class AnalyticsWidget extends Widget
             ->limit(10)
             ->get();
 
+        // ── Cliques no WhatsApp dos profissionais (card + perfil) ─────────────
+        $topWhatsapp = AnalyticsEvent::query()
+            ->where('type', 'click')
+            ->where('entity_type', 'whatsapp_profissional')
+            ->selectRaw('entity_id, max(entity_name) as entity_name, count(*) as cliques, count(distinct session_id) as pessoas')
+            ->groupBy('entity_id')
+            ->orderByDesc('pessoas')
+            ->limit(10)
+            ->get();
+
         // ── Top telas visitadas ────────────────────────────────────────────────
         $topScreens = AnalyticsEvent::query()
             ->where('type', 'page_view')
@@ -103,7 +113,7 @@ class AnalyticsWidget extends Widget
 
         return compact(
             'totalViews', 'totalSessions', 'totalClicks',
-            'topPros', 'topScreens', 'clicksByType', 'dailyViews', 'topArtigos'
+            'topPros', 'topScreens', 'clicksByType', 'dailyViews', 'topArtigos', 'topWhatsapp'
         );
     }
 }

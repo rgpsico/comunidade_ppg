@@ -129,6 +129,7 @@
             target="_blank"
             rel="noopener noreferrer"
             class="btn-wa"
+            @click="trackClick('whatsapp_profissional', pro.id, pro.name, 'proDetail')"
           >
             📱 Chamar no WhatsApp
           </a>
@@ -166,6 +167,7 @@
 import { ref, computed } from 'vue'
 import { useUiStore } from '../../../stores/ui'
 import AvaliacaoSection from '../../../components/ui/AvaliacaoSection.vue'
+import { trackClick } from '../../../services/analytics'
 
 const ui = useUiStore()
 const pro = computed(() => ui.selectedPro)
