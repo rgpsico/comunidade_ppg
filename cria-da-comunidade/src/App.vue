@@ -280,7 +280,12 @@ onMounted(async () => {
   const mototaxiRapido = mototaxiViewFor(window.location.pathname)
   if (mototaxiRapido && mototaxiRapido !== 'mototaxis') ui.activeView = mototaxiRapido
   else if (/^(?:\/[a-z0-9_-]+)?\/cadastro\/?$/.test(window.location.pathname)) ui.activeView = 'cadastroPro'
-  else { const l = listaViewFor(window.location.pathname); if (l) ui.activeView = l }
+  else {
+    // Enquanto os dados carregam, já mostra a página certa (a lista; o detalhe abre quando os dados chegam)
+    const pth = window.location.pathname
+    const l = listaViewFor(pth) ?? listaViewFor(pth.replace(/\/[^/]+\/?$/, ''))
+    if (l) ui.activeView = l
+  }
 
   // Carrega comunidades e usuário em paralelo
   await Promise.all([data.fetchComunidades(), auth.fetchMe()])
