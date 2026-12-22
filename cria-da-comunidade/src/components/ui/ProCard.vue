@@ -4,24 +4,21 @@
       <img v-if="pro.photoUrl" :src="pro.photoUrl" class="pro-img" :alt="pro.name" />
       <div v-else class="pro-initials">{{ pro.initials }}</div>
 
-      <!-- Badge premium -->
-      <div v-if="pro.isPremium" class="badge-premium">
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M2 19l2-7 5 3 3-6 3 6 5-3 2 7H2zm0 0h20"/></svg>
-        premium
-      </div>
+      <!-- Selo "premium" retirado até existir a página do plano (preço, benefícios, como assinar) -->
 
       <div v-if="pro.verified" class="badge-verified">
         <svg width="10" height="10" fill="var(--green)" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" stroke="var(--green)" stroke-width="3" fill="none"/></svg>
         verificado
       </div>
-      <div class="pro-price">R$ {{ pro.price }}</div>
+      <div v-if="pro.price > 0" class="pro-price">R$ {{ pro.price }}</div>
     </div>
     <div class="pro-body">
       <div class="pro-name">{{ pro.name }}</div>
       <div class="pro-role">{{ pro.role }}</div>
       <div class="pro-meta">
-        <span class="stars">⭐ {{ pro.stars }} ({{ pro.reviews }})</span>
-        <span class="dist">📍 {{ pro.dist }}</span>
+        <span v-if="pro.reviews > 0" class="stars">⭐ {{ pro.stars }} ({{ pro.reviews }})</span>
+        <span v-else class="stars novo">Novo no portal</span>
+        <span v-if="pro.dist" class="dist">📍 {{ pro.dist }}</span>
       </div>
       <div v-if="pro.tags.length" class="pro-tags">
         <span v-for="tag in pro.tags" :key="tag" class="pro-tag">{{ tag }}</span>
@@ -47,6 +44,7 @@ const emit = defineEmits<{ click: [] }>()
 </script>
 
 <style scoped>
+.stars.novo { color: var(--muted); font-weight: 500; }
 .pro-card {
   background: var(--card);
   border: 1px solid var(--line);

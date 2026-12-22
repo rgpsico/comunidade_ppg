@@ -4,7 +4,7 @@
       <div>
         <div class="eyebrow">💼 vagas</div>
         <h1 class="page-title display">Vagas perto de você</h1>
-        <p class="page-sub">47 novas hoje · CLT, freela, diária e divulgação</p>
+        <p class="page-sub">{{ subtitulo }}</p>
       </div>
       <button class="ghost-btn">+ Anunciar vaga</button>
     </div>
@@ -19,7 +19,7 @@
         @click="ui.vagasFilters.tabActive = tab.label"
       >
         {{ tab.label }}
-        <span class="tab-count">{{ tab.count }}</span>
+        <span v-if="tab.count > 0" class="tab-count">{{ tab.count }}</span>
       </button>
     </div>
 
@@ -55,10 +55,10 @@
 
     <!-- Meta -->
     <div class="result-meta">
-      <span>{{ filteredVagas.length }} vagas · {{ ui.vagasFilters.tabActive }}</span>
-      <span class="urgent-meta">
+      <span>{{ filteredVagas.length }} {{ filteredVagas.length === 1 ? 'vaga' : 'vagas' }} · {{ ui.vagasFilters.tabActive }}</span>
+      <span v-if="urgentes > 0" class="urgent-meta">
         <span class="urgent-dot"></span>
-        8 urgentes
+        {{ urgentes }} {{ urgentes === 1 ? 'urgente' : 'urgentes' }}
       </span>
     </div>
 
@@ -73,7 +73,12 @@
     </div>
 
     <!-- Grid de vagas -->
-    <div class="vagas-grid">
+    <div v-if="!data.pronto('vagas') && !data.falhou('vagas')" class="sk-grid"><div v-for="i in 6" :key="i" class="sk-card baixo"></div></div>
+    <p v-else-if="data.falhou('vagas')" class="vagas-vazio">Não foi possível carregar as vagas agora. <button class="link-vazio" @click="data.fetchAll()">Tentar de novo</button></p>
+    <p v-else-if="filteredVagas.length === 0" class="vagas-vazio">
+      Nenhuma vaga aberta no momento. As vagas ficam no ar por {{ validade }} dias. Cadastre seu currículo acima para ser avisado quando surgir uma nova.
+    </p>
+    <div v-else class="vagas-grid">
       <VagaCard
         v-for="vaga in filteredVagas"
         :key="vaga.id"
@@ -95,13 +100,26 @@ const ui = useUiStore()
 const data = useDataStore()
 const auth = useAuthStore()
 
-const tabs = [
-  { label: 'Todas', count: '312' },
-  { label: 'CLT', count: '87' },
-  { label: 'Freela', count: '124' },
-  { label: 'Diária', count: '68' },
-  { label: 'Divulgação', count: '33' },
-]
+// Abas e contadores calculados das vagas reais (só vagas dentro da validade). Tipo sem vaga não vira aba.
+const TIPOS = ['CLT', 'PJ', 'Freela', 'Diária', 'Divulgação']
+const tabs = computed(() => {
+  const porTipo: Record<string, number> = {}
+  data.vagas.forEach(v => { porTipo[v.type] = (porTipo[v.type] ?? 0) + 1 })
+  const extras = Object.keys(porTipo).filter(t => !TIPOS.includes(t))
+  return [
+    { label: 'Todas', count: data.vagas.length },
+    ...[...TIPOS, ...extras].filter(t => (porTipo[t] ?? 0) > 0).map(t => ({ label: t, count: porTipo[t] })),
+  ]
+})
+const urgentes = computed(() => data.vagas.filter(v => v.urgent).length)
+const validade = computed(() => data.estatisticas?.vaga_validade_dias ?? 30)
+const subtitulo = computed(() => {
+  const hoje = data.estatisticas?.vagas_hoje ?? 0
+  const total = data.vagas.length
+  if (hoje > 0) return `${hoje} ${hoje === 1 ? 'nova hoje' : 'novas hoje'} · ${total} no total`
+  if (total > 0) return `${total} ${total === 1 ? 'vaga aberta' : 'vagas abertas'} · publicadas nos últimos ${validade.value} dias`
+  return 'CLT, freela, diária e divulgação'
+})
 
 const filteredVagas = computed(() => {
   if (ui.vagasFilters.tabActive === 'Todas') return data.vagas
@@ -117,6 +135,8 @@ function clearFilters() {
 
 <style scoped>
 .vagas-page { padding: 28px 32px; max-width: 1480px; }
+.vagas-vazio { color: var(--muted); font-size: 14px; padding: 28px 0; max-width: 560px; }
+.link-vazio { color: var(--orange); font-weight: 600; background: none; border: 0; cursor: pointer; padding: 0; }
 
 .page-head {
   display: flex; align-items: flex-end; justify-content: space-between;

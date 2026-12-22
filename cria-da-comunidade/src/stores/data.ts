@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { api } from '../services/api'
 import type { Paginated } from '../services/api'
-import type { Pro, Event, Project, Vaga, Loja, Produto, Artigo, Informativo, Patrocinador, Configuracao, Chamado, ChamadoDoacao, RankingItem } from '../types'
+import type { Pro, Event, Project, Vaga, Loja, Produto, Artigo, Informativo, Patrocinador, Configuracao, Chamado, ChamadoDoacao, RankingItem, Estatisticas } from '../types'
 
 // ── API response shapes ──────────────────────────────────────────────────────
 
@@ -385,8 +385,16 @@ export const useDataStore = defineStore('data', () => {
     listagem_tipo: 'grade',
     itens_por_pagina: 20,
   })
-  const loading = ref(false)
+  // loading começa true: até a primeira carga terminar nenhuma seção pode dizer "vazio".
+  const loading = ref(true)
+  const loaded = ref(false)
   const error = ref<string | null>(null)
+  const secaoOk = ref<Record<string, boolean>>({})
+  const estatisticas = ref<Estatisticas | null>(null)
+  /** true só quando a seção carregou de verdade (não está carregando nem falhou). */
+  const pronto = (secao: string) => loaded.value && !loading.value && secaoOk.value[secao] === true
+  /** A consulta da seção terminou com erro (não é "vazio": não mostrar estado vazio). */
+  const falhou = (secao: string) => loaded.value && !loading.value && secaoOk.value[secao] !== true
 
   // ── Comunidades ────────────────────────────────────────────────────────────
   const communities = ref<ApiComunidade[]>([])
@@ -415,7 +423,9 @@ export const useDataStore = defineStore('data', () => {
     try {
       const cid = activeComunidadeId.value
       const cParam = cid ? `&comunidade_id=${cid}` : ''
-      const [pRes, eRes, prRes, vRes, lRes, aRes, iRes, fRes, spRes, cfRes, chRes, rkRes] = await Promise.all([
+      const q = cid ? `?comunidade_id=${cid}` : ''
+      // allSettled: uma API que falha não apaga as outras seções; cada seção sabe se carregou (secaoOk).
+      const r = await Promise.allSettled([
         api.get<Paginated<ApiProfissional>>(`/profissionais?per_page=50${cParam}`),
         api.get<Paginated<ApiEvento>>(`/eventos?per_page=50${cParam}`),
         api.get<Paginated<ApiProjeto>>(`/projetos?per_page=50${cParam}`),
@@ -424,28 +434,40 @@ export const useDataStore = defineStore('data', () => {
         api.get<Paginated<ApiArtigo>>(`/artigos?per_page=50${cParam}`),
         api.get<Paginated<ApiInformativo>>(`/informativos?per_page=50${cParam}`),
         api.get<Paginated<ApiFeedPost>>(`/feed-posts?per_page=8${cParam}`),
-        api.get<Patrocinador | null>(`/patrocinador-ativo${cid ? `?comunidade_id=${cid}` : ''}`).catch(() => null),
-        api.get<Configuracao>(`/configuracoes${cid ? `?comunidade_id=${cid}` : ''}`).catch(() => null),
-        api.get<{ data: any[] }>(`/chamados?per_page=50${cParam}`).catch(() => null),
-        api.get<RankingItem[]>('/chamados-ranking').catch(() => null),
+        api.get<Patrocinador | null>(`/patrocinador-ativo${q}`),
+        api.get<Configuracao>(`/configuracoes${q}`),
+        api.get<{ data: any[] }>(`/chamados?per_page=50${cParam}`),
+        api.get<RankingItem[]>('/chamados-ranking'),
+        api.get<Estatisticas>(`/estatisticas${q}`),
       ])
-      pros.value = pRes.data.map(mapPro)
-      events.value = eRes.data.map(mapEvent)
-      projects.value = prRes.data.map(mapProject)
-      vagas.value = vRes.data.map(mapVaga)
-      lojas.value = lRes.data.map(mapLoja)
-      artigos.value = aRes.data.map(mapArtigo)
-      informativos.value = iRes.data.map(mapInformativo)
-      feedPosts.value = fRes.data
-      patrocinador.value = spRes ?? null
-      if (cfRes) configuracao.value = { ...configuracao.value, ...cfRes }
-      if (chRes) chamados.value = chRes.data.map(mapChamado)
-      if (rkRes) ranking.value = rkRes
-    } catch (e: unknown) {
-      error.value = 'Não foi possível carregar os dados. Verifique a conexão com a API.'
-      console.error('API error:', e)
+      const ok = <T,>(i: number): T | null => r[i].status === 'fulfilled' ? (r[i] as PromiseFulfilledResult<T>).value : null
+      const secoes: Record<string, boolean> = {}
+      const aplica = <T,>(i: number, nome: string, fn: (v: T) => void) => {
+        const v = ok<T>(i)
+        secoes[nome] = v !== null
+        if (v !== null) fn(v)
+      }
+      aplica<Paginated<ApiProfissional>>(0, 'pros', v => { pros.value = v.data.map(mapPro) })
+      aplica<Paginated<ApiEvento>>(1, 'events', v => { events.value = v.data.map(mapEvent) })
+      aplica<Paginated<ApiProjeto>>(2, 'projects', v => { projects.value = v.data.map(mapProject) })
+      aplica<Paginated<ApiVaga>>(3, 'vagas', v => { vagas.value = v.data.map(mapVaga) })
+      aplica<Paginated<ApiLoja>>(4, 'lojas', v => { lojas.value = v.data.map(mapLoja) })
+      aplica<Paginated<ApiArtigo>>(5, 'artigos', v => { artigos.value = v.data.map(mapArtigo) })
+      aplica<Paginated<ApiInformativo>>(6, 'informativos', v => { informativos.value = v.data.map(mapInformativo) })
+      aplica<Paginated<ApiFeedPost>>(7, 'feed', v => { feedPosts.value = v.data })
+      aplica<Patrocinador | null>(8, 'patrocinador', v => { patrocinador.value = v && (v as any).id ? v : null })
+      aplica<Configuracao>(9, 'configuracao', v => { configuracao.value = { ...configuracao.value, ...v } })
+      aplica<{ data: any[] }>(10, 'chamados', v => { chamados.value = v.data.map(mapChamado) })
+      aplica<RankingItem[]>(11, 'ranking', v => { ranking.value = v })
+      aplica<Estatisticas>(12, 'estatisticas', v => { estatisticas.value = v })
+      secaoOk.value = secoes
+      if (Object.values(secoes).every(x => !x)) {
+        error.value = 'Não foi possível carregar os dados. Verifique sua conexão e tente de novo.'
+      }
+      r.forEach((x, i) => { if (x.status === 'rejected') console.error('API error', i, x.reason) })
     } finally {
       loading.value = false
+      loaded.value = true
     }
   }
 
@@ -566,7 +588,7 @@ export const useDataStore = defineStore('data', () => {
     pros, events, projects, vagas, lojas, artigos, informativos, feedPosts, meuCurriculo,
     chamados, ranking,
     patrocinador, configuracao,
-    loading, error,
+    loading, loaded, error, secaoOk, pronto, falhou, estatisticas,
     communities, activeComunidadeId, activeComunidade,
     fetchComunidades, setComunidade, fetchAll,
     rsvp, apoiar, candidatar, fetchLojaDetail, fetchProjetoDetail,

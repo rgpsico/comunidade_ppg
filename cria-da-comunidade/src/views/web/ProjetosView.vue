@@ -8,13 +8,12 @@
     </div>
 
     <!-- Impact banner -->
-    <div class="impact-banner">
+    <div v-if="impactStats.length" class="impact-banner">
       <div v-for="stat in impactStats" :key="stat.label" class="impact-cell">
         <div class="imp-num" :style="stat.gradient ? { background: stat.gradient, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' } : {}">
           {{ stat.value }}
         </div>
         <div class="imp-label">{{ stat.label }}</div>
-        <div class="imp-trend">▲ {{ stat.trend }}</div>
       </div>
     </div>
 
@@ -115,12 +114,11 @@ const filteredProjects = computed(() =>
 
 const featuredProject = computed(() => filteredProjects.value[0] ?? null)
 
-const impactStats = [
-  { value: '124', label: 'projetos ativos', trend: '8% este mês', gradient: null },
-  { value: '18.4k', label: 'vidas impactadas', trend: '12% este ano', gradient: 'linear-gradient(135deg, #2BD96B, #FFD23F)' },
-  { value: '847', label: 'voluntários', trend: '5% este mês', gradient: null },
-  { value: '320+', label: 'atividades/mês', trend: '10% este mês', gradient: null },
-]
+// Só números que existem no banco. "Vidas impactadas", "voluntários" e "atividades/mês" eram fixos e foram retirados.
+const impactStats = computed(() => {
+  const n = data.estatisticas?.projetos ?? 0
+  return n > 0 ? [{ value: String(n), label: n === 1 ? 'projeto ativo' : 'projetos ativos', gradient: null as string | null }] : []
+})
 
 const helpCards = [
   { icon: '🙋', label: 'Voluntariar', desc: 'Doe seu tempo e habilidades para causas da comunidade.', cta: 'Voluntariar', color: '#2BD96B' },
@@ -137,7 +135,7 @@ const helpCards = [
 .page-title { font-size: clamp(28px, 3.5vw, 48px); font-weight: 800; margin: 6px 0; }
 
 .impact-banner {
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 240px));
   gap: 0;
   background: var(--card);
   border: 1px solid var(--line);

@@ -15,7 +15,7 @@ class AnalyticsController extends Controller
         $data = $request->validate([
             'type'        => 'required|in:page_view,click',
             'screen'      => 'nullable|string|max:100',
-            'entity_type' => 'nullable|in:profissional,evento,projeto,vaga',
+            'entity_type' => 'nullable|in:profissional,evento,projeto,vaga,loja,artigo',
             'entity_id'   => 'nullable|integer',
             'entity_name' => 'nullable|string|max:200',
             'session_id'  => 'nullable|string|max:64',

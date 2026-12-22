@@ -90,6 +90,34 @@ class ConfiguracaoPage extends Page implements HasForms
                             ->label('Cor do texto secundário'),
                     ]),
 
+                Section::make('Rodapé e página "Sobre"')
+                    ->description('Aparecem no rodapé de todas as páginas do portal e na página Sobre.')
+                    ->columns(2)
+                    ->schema([
+                        Forms\Components\TextInput::make('email_contato')
+                            ->label('E-mail de contato')
+                            ->email()
+                            ->maxLength(150)
+                            ->helperText('Vazio = o rodapé não mostra e-mail.'),
+
+                        Forms\Components\TextInput::make('facebook_url')
+                            ->label('Facebook (página Divulga PPG)')
+                            ->url()
+                            ->maxLength(255),
+
+                        Forms\Components\TextInput::make('instagram_url')
+                            ->label('Instagram')
+                            ->url()
+                            ->maxLength(255)
+                            ->helperText('Vazio = não aparece.'),
+
+                        Forms\Components\Textarea::make('sobre_texto')
+                            ->label('Texto da página "Sobre"')
+                            ->rows(6)
+                            ->columnSpanFull()
+                            ->helperText('Quem opera o portal e como falar com a equipe. Vazio = usa o texto padrão.'),
+                    ]),
+
                 Section::make('Layout')
                     ->columns(2)
                     ->schema([

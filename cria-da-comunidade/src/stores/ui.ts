@@ -44,6 +44,7 @@ export const useUiStore = defineStore('ui', () => {
     artigos: '/artigos',
     informativos: '/informativos',
     curriculos: '/curriculos',
+    sobre: '/sobre',
     chamados: '/chamados',
     futebol: '/futebol',
     cadastroPro: '/cadastro',
@@ -132,6 +133,7 @@ export const useUiStore = defineStore('ui', () => {
   function openArtigo(artigo: Artigo) {
     selectedArtigo.value = artigo
     activeView.value = 'artigoDetail'
+    trackClick('artigo', artigo.id, artigo.titulo, 'artigoDetail')
     window.scrollTo({ top: 0, behavior: 'smooth' })
     history.pushState({}, '', prefixedPath(`/artigos/${artigo.slug}`))
   }

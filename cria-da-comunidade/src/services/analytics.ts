@@ -28,7 +28,7 @@ export function trackPageView(screen: string) {
 }
 
 export function trackClick(
-  entityType: 'profissional' | 'evento' | 'projeto' | 'vaga' | 'loja',
+  entityType: 'profissional' | 'evento' | 'projeto' | 'vaga' | 'loja' | 'artigo',
   entityId: string | number,
   entityName: string,
   screen: string,

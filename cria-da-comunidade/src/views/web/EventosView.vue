@@ -4,7 +4,7 @@
       <div>
         <div class="eyebrow">🎉 eventos</div>
         <h1 class="page-title display">Rola na <span class="text-gradient-orange">comunidade</span></h1>
-        <p class="page-sub">62 eventos · Novembro 2026 · na comunidade e arredores</p>
+        <p class="page-sub">{{ subtitulo }}</p>
       </div>
       <button class="ghost-btn">+ Criar evento</button>
     </div>
@@ -49,17 +49,17 @@
     </div>
 
     <!-- Loading / vazio -->
-    <div v-else-if="data.loading" class="empty-state">
+    <div v-else-if="!data.pronto('events') && !data.falhou('events')" class="empty-state">
       <div class="empty-icon">🎉</div>
       <div class="empty-text">Carregando eventos…</div>
     </div>
     <div v-else class="empty-state">
       <div class="empty-icon">🎉</div>
-      <div class="empty-text">Nenhum evento nesta comunidade ainda</div>
+      <div class="empty-text">{{ data.falhou('events') ? 'Não foi possível carregar os eventos agora.' : 'Nenhum evento marcado por enquanto. Volte em breve!' }}</div>
     </div>
 
     <!-- Calendar strip -->
-    <div class="calendar-strip">
+    <div v-if="data.events.length > 0" class="calendar-strip">
       <div
         v-for="(day, i) in calendarDays"
         :key="i"
@@ -71,12 +71,12 @@
         <div class="cal-dots">
           <span v-for="(d, j) in day.dots" :key="j" class="cal-dot" :style="{ background: d }"></span>
         </div>
-        <div class="cal-count">{{ day.count }} eventos</div>
+        <div class="cal-count">{{ day.count ? `${day.count} ${day.count === 1 ? 'evento' : 'eventos'}` : '—' }}</div>
       </div>
     </div>
 
     <!-- Categoria chips -->
-    <div class="cat-chips">
+    <div v-if="data.events.length > 0" class="cat-chips">
       <button
         v-for="cat in eventCats"
         :key="cat.label"
@@ -89,7 +89,7 @@
       </button>
     </div>
 
-    <div class="section-head">
+    <div v-if="data.events.length > 0" class="section-head">
       <h3 class="section-title display">Próximos eventos</h3>
     </div>
 
@@ -132,15 +132,28 @@ const filteredEvents = computed(() =>
     : data.events.filter(e => e.cat === ui.eventsFilters.catActive)
 )
 
-const calendarDays = [
-  { dow: 'DOM', num: '17', today: false, weekend: true, dots: ['#FFD23F'], count: 2 },
-  { dow: 'SEG', num: '18', today: false, weekend: false, dots: ['#2BD96B'], count: 3 },
-  { dow: 'TER', num: '19', today: false, weekend: false, dots: ['#2BD96B', '#FFD23F'], count: 4 },
-  { dow: 'QUA', num: '20', today: false, weekend: false, dots: [], count: 1 },
-  { dow: 'QUI', num: '21', today: false, weekend: false, dots: ['#FF5E1A'], count: 2 },
-  { dow: 'SEX', num: '22', today: true, weekend: false, dots: ['#FF5E1A', '#FFD23F', '#2BD96B'], count: 6 },
-  { dow: 'SÁB', num: '23', today: false, weekend: true, dots: ['#FF5E1A', '#2BD96B'], count: 5 },
-]
+// Próximos 7 dias a partir de hoje, com a quantidade real de eventos de cada dia
+const DOW = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB']
+const calendarDays = computed(() => {
+  const hoje = new Date()
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i)
+    const doDia = data.events.filter(e => e.date === d.toLocaleDateString('pt-BR'))
+    return {
+      dow: DOW[d.getDay()], num: String(d.getDate()).padStart(2, '0'),
+      today: i === 0, weekend: d.getDay() === 0 || d.getDay() === 6,
+      dots: doDia.slice(0, 3).map(e => e.c1), count: doDia.length,
+    }
+  })
+})
+
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
+const subtitulo = computed(() => {
+  const n = data.estatisticas?.eventos ?? data.events.length
+  const agora = new Date()
+  const mes = `${MESES[agora.getMonth()]} ${agora.getFullYear()}`
+  return n > 0 ? `${n} ${n === 1 ? 'próximo evento' : 'próximos eventos'} · ${mes}` : `Agenda da comunidade · ${mes}`
+})
 </script>
 
 <style scoped>

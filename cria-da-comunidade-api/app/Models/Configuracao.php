@@ -14,6 +14,7 @@ class Configuracao extends Model
         'cor_primaria', 'cor_secundaria', 'cor_destaque',
         'cor_fundo', 'cor_card', 'cor_texto', 'cor_muted',
         'listagem_tipo', 'itens_por_pagina',
+        'email_contato', 'facebook_url', 'instagram_url', 'sobre_texto',
     ];
 
     public static function defaults(): array
@@ -31,6 +32,11 @@ class Configuracao extends Model
             'cor_muted'        => '#7B6A5B',
             'listagem_tipo'    => 'grade',
             'itens_por_pagina' => 20,
+            // Rodapé e página "Sobre"
+            'email_contato'    => null,
+            'facebook_url'     => 'https://www.facebook.com/417364331751978',
+            'instagram_url'    => null,
+            'sobre_texto'      => null,
         ];
     }
 

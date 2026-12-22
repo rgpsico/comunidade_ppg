@@ -36,18 +36,10 @@
           </button>
         </div>
       </div>
-      <div class="hero-stats">
-        <div class="hstat">
-          <span class="hstat-n">{{ data.loading ? '...' : data.pros.length }}</span>
-          <span class="hstat-l">profissionais</span>
-        </div>
-        <div class="hstat">
-          <span class="hstat-n">{{ data.loading ? '...' : data.events.length }}</span>
-          <span class="hstat-l">eventos</span>
-        </div>
-        <div class="hstat">
-          <span class="hstat-n">{{ data.loading ? '...' : data.projects.length }}</span>
-          <span class="hstat-l">projetos ativos</span>
+      <div v-if="heroStats.length" class="hero-stats">
+        <div v-for="st in heroStats" :key="st.l" class="hstat">
+          <span class="hstat-n">{{ st.n }}</span>
+          <span class="hstat-l">{{ st.l }}</span>
         </div>
       </div>
     </section>
@@ -70,7 +62,7 @@
     <section class="section">
       <div class="section-head">
         <div>
-          <div class="eyebrow">{{ temPremium ? '👑 destaque premium' : '🤝 da comunidade' }}</div>
+          <div class="eyebrow">🤝 da comunidade</div>
           <h2 class="section-title display">Profissionais <span class="text-gradient-orange">em destaque</span></h2>
         </div>
         <div class="section-actions">
@@ -86,7 +78,9 @@
           <button class="link-btn" @click="ui.goTo('profissionais')">Ver todos →</button>
         </div>
       </div>
-      <div v-if="!data.loading && filteredPros.length > 0" class="pros-grid">
+      <div v-if="data.falhou('pros')" class="premium-empty"><p>Não foi possível carregar os profissionais agora.</p><button class="link-btn" @click="data.fetchAll()">Tentar de novo →</button></div>
+      <div v-else-if="!data.pronto('pros')" class="sk-grid"><div v-for="i in 4" :key="i" class="sk-card"></div></div>
+      <div v-else-if="filteredPros.length > 0" class="pros-grid">
         <ProCard
           v-for="pro in filteredPros.slice(0, 4)"
           :key="pro.id"
@@ -94,7 +88,7 @@
           @click="ui.openPro(pro)"
         />
       </div>
-      <div v-else-if="!data.loading" class="premium-empty">
+      <div v-else-if="data.pronto('pros')" class="premium-empty">
         <div class="pe-icon">👑</div>
         <p>Nenhum profissional nesta categoria ainda.</p>
         <button class="link-btn" @click="ui.goTo('profissionais')">Ver todos os profissionais →</button>
@@ -120,8 +114,8 @@
       </div>
     </section>
 
-    <!-- Eventos -->
-    <section class="section">
+    <!-- Eventos (só aparece se houver evento) -->
+    <section v-if="!data.falhou('events') && (!data.pronto('events') || data.events.length > 0)" class="section">
       <div class="section-head">
         <div>
           <div class="eyebrow">🎉 rola na comunidade</div>
@@ -144,11 +138,11 @@
           />
         </div>
       </div>
-      <div v-else class="skeleton-row">Carregando eventos...</div>
+      <div v-else class="sk-grid"><div v-for="i in 3" :key="i" class="sk-card"></div></div>
     </section>
 
-    <!-- Projetos sociais -->
-    <section class="section">
+    <!-- Projetos sociais (só aparece se houver projeto) -->
+    <section v-if="!data.falhou('projects') && (!data.pronto('projects') || data.projects.length > 0)" class="section">
       <div class="section-head">
         <div>
           <div class="eyebrow">❤ projetos sociais</div>
@@ -164,6 +158,7 @@
           @click="ui.openProj(proj)"
         />
       </div>
+      <div v-else class="sk-grid"><div v-for="i in 3" :key="i" class="sk-card"></div></div>
     </section>
 
     <!-- Heróis da Comunidade (Ranking de Chamados) -->
@@ -221,8 +216,8 @@
     </section>
 
     <!-- Vagas + Feed -->
-    <section class="section two-col-section">
-      <div class="vagas-col">
+    <section v-if="mostraVagas || mostraFeed" class="section two-col-section" :class="{ 'uma-coluna': !(mostraVagas && mostraFeed) }">
+      <div v-if="mostraVagas" class="vagas-col">
         <div class="section-head">
           <div>
             <div class="eyebrow">💼 vagas</div>
@@ -230,7 +225,8 @@
           </div>
           <button class="link-btn" @click="ui.goTo('vagas')">Ver todas →</button>
         </div>
-        <div v-if="data.vagas.length > 0" class="vagas-list">
+        <div v-if="!data.pronto('vagas')" class="sk-grid"><div v-for="i in 3" :key="i" class="sk-card baixo"></div></div>
+        <div v-else class="vagas-list">
           <VagaCard
             v-for="vaga in data.vagas.slice(0, 3)"
             :key="vaga.id"
@@ -239,14 +235,15 @@
           />
         </div>
       </div>
-      <div class="feed-col">
+      <div v-if="mostraFeed" class="feed-col">
         <div class="section-head">
           <div>
             <div class="eyebrow">📸 feed</div>
             <h2 class="section-title display">Da quebrada</h2>
           </div>
         </div>
-        <div class="feed-grid" v-if="data.feedPosts.length">
+        <div v-if="!data.pronto('feed')" class="sk-grid"><div v-for="i in 4" :key="i" class="sk-card baixo"></div></div>
+        <div class="feed-grid" v-else>
           <div
             v-for="item in data.feedPosts" :key="item.id"
             class="feed-item" :class="item.tamanho === 'normal' ? '' : item.tamanho"
@@ -259,9 +256,6 @@
               <div class="feed-time" v-if="item.legenda">{{ item.legenda }}</div>
             </div>
           </div>
-        </div>
-        <div class="feed-empty" v-else>
-          <p>Nenhum post ainda. Cadastre no admin!</p>
         </div>
       </div>
     </section>
@@ -290,7 +284,22 @@ const premiumPros = computed(() => [
   ...data.pros.filter(p => p.isPremium),
   ...data.pros.filter(p => !p.isPremium),
 ])
-const temPremium = computed(() => data.pros.some(p => p.isPremium))
+
+// Números do topo: vêm do banco (/estatisticas). Número 0 não aparece.
+const heroStats = computed(() => {
+  const e = data.estatisticas
+  if (!e) return []
+  return [
+    { n: e.profissionais, l: e.profissionais === 1 ? 'profissional' : 'profissionais' },
+    { n: e.lojas, l: e.lojas === 1 ? 'loja' : 'lojas' },
+    { n: e.eventos, l: e.eventos === 1 ? 'evento' : 'eventos' },
+    { n: e.projetos, l: e.projetos === 1 ? 'projeto ativo' : 'projetos ativos' },
+  ].filter(x => x.n > 0)
+})
+
+// Vagas e feed: enquanto carrega mostra o skeleton; depois só aparecem se tiverem conteúdo
+const mostraVagas = computed(() => data.falhou('vagas') ? false : !data.pronto('vagas') || data.vagas.length > 0)
+const mostraFeed = computed(() => data.falhou('feed') ? false : !data.pronto('feed') || data.feedPosts.length > 0)
 
 // Lojas na home: verificadas primeiro, até 4
 const lojasHome = computed(() =>
@@ -578,6 +587,7 @@ const skylineHouses = Array.from({ length: 34 }, (_, i) => {
 .projs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 
 .two-col-section { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; }
+.two-col-section.uma-coluna { grid-template-columns: 1fr; }
 .vagas-list { display: flex; flex-direction: column; gap: 10px; }
 
 .feed-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 100px; gap: 8px; }
@@ -598,7 +608,6 @@ const skylineHouses = Array.from({ length: 34 }, (_, i) => {
 .feed-info {
   position: absolute; bottom: 8px; left: 10px; z-index: 1;
 }
-.feed-empty { color: var(--muted); font-size: 13px; padding: 20px 0; }
 .feed-author { font-size: 11px; font-weight: 600; color: white; }
 .feed-time { font-family: var(--mono); font-size: 9px; color: rgba(255,255,255,0.6); text-transform: uppercase; }
 

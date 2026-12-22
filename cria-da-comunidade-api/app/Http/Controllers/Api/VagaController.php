@@ -13,8 +13,9 @@ class VagaController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        // Só vagas dentro da validade (Vaga::VALIDADE_DIAS); o link direto de uma vaga antiga continua abrindo.
         $query = Vaga::with(['comunidade:id,nome'])
-            ->where('ativa', true);
+            ->vigentes();
 
         if ($request->filled('tipo')) {
             $query->where('tipo', $request->tipo);
@@ -32,7 +33,7 @@ class VagaController extends Controller
             });
         }
 
-        return response()->json($query->orderByDesc('urgente')->orderByDesc('created_at')->paginate(12));
+        return response()->json($query->orderByDesc('created_at')->paginate(12));
     }
 
     public function show(Vaga $vaga): JsonResponse

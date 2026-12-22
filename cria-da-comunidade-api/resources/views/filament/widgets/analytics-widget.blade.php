@@ -159,6 +159,31 @@
             </div>
         </div>
 
+        {{-- ── Artigos mais lidos ── --}}
+        <div style="background:#1e2433; border:1px solid rgba(255,255,255,0.07); border-radius:12px; overflow:hidden; margin-bottom:20px;">
+            <div style="display:flex; align-items:center; gap:8px; padding:16px 20px; border-bottom:1px solid rgba(255,255,255,0.06);">
+                <svg width="16" height="16" fill="none" stroke="#f97316" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+                <p style="font-size:13px; font-weight:700; margin:0; flex:1;">Artigos mais lidos</p>
+                <span style="font-size:11px; color:#6b7280;">leitores = pessoas diferentes · leituras = vezes que abriram</span>
+            </div>
+            @if($topArtigos->isEmpty())
+                <p style="font-size:12px; color:#6b7280; padding:24px; text-align:center;">Nenhuma leitura registrada ainda</p>
+            @else
+            @php $maxAr = $topArtigos->max('leitores') ?: 1; @endphp
+            @foreach($topArtigos as $i => $item)
+            <div style="display:flex; align-items:center; gap:12px; padding:10px 20px; border-bottom:1px solid rgba(255,255,255,0.04);">
+                <span style="font-size:11px; font-weight:700; color:{{ $i === 0 ? '#f97316' : '#4b5563' }}; width:16px; text-align:center; flex-shrink:0;">{{ $i + 1 }}</span>
+                <span style="font-size:12px; color:#e5e7eb; flex:2; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="{{ $item->entity_name }}">{{ $item->entity_name ?? '—' }}</span>
+                <div style="flex:1; height:6px; background:rgba(255,255,255,0.08); border-radius:99px; overflow:hidden;">
+                    <div style="height:100%; width:{{ round(($item->leitores / $maxAr) * 100) }}%; background:#f97316; border-radius:99px;"></div>
+                </div>
+                <span style="font-size:12px; font-weight:800; color:#f97316; font-family:monospace; width:70px; text-align:right; flex-shrink:0;">{{ $item->leitores }} <span style="font-weight:400; color:#9ca3af;">leit.</span></span>
+                <span style="font-size:11px; color:#9ca3af; font-family:monospace; width:80px; text-align:right; flex-shrink:0;">{{ $item->leituras }} leituras</span>
+            </div>
+            @endforeach
+            @endif
+        </div>
+
         {{-- ── Cliques por categoria (barras horizontais) ── --}}
         <div style="background:#1e2433; border:1px solid rgba(255,255,255,0.07); border-radius:12px; overflow:hidden;">
             <div style="display:flex; align-items:center; gap:8px; padding:16px 20px; border-bottom:1px solid rgba(255,255,255,0.06);">

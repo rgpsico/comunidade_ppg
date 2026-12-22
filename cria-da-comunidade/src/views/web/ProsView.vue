@@ -4,7 +4,7 @@
       <div>
         <div class="eyebrow">⭐ profissionais</div>
         <h1 class="page-title display">Profissionais perto de você</h1>
-        <p class="page-sub">2.413 verificados · Complexo do Alemão e arredores</p>
+        <p class="page-sub">{{ subtitulo }}</p>
       </div>
       <button class="cad-cta" type="button" @click="ui.goTo('cadastroPro')">🛠️ Sou profissional: quero me cadastrar</button>
       <div class="view-toggle">
@@ -78,9 +78,8 @@
       />
     </div>
 
-    <div class="load-more">
-      <button class="load-btn">Ver mais profissionais ⌄</button>
-      <span class="load-meta">mostrando {{ filteredPros.length }} de 2.413</span>
+    <div v-if="totalPros > filteredPros.length && filteredPros.length > 0" class="load-more">
+      <span class="load-meta">mostrando {{ filteredPros.length }} de {{ totalPros }}</span>
     </div>
   </div>
 </template>
@@ -93,6 +92,15 @@ import ProCard from '../../components/ui/ProCard.vue'
 
 const ui = useUiStore()
 const data = useDataStore()
+
+// Total real (banco) e nome da comunidade ativa: nada de número ou lugar fixo
+const totalPros = computed(() => data.estatisticas?.profissionais ?? data.pros.length)
+const subtitulo = computed(() => {
+  const lugar = data.activeComunidade?.nome ?? data.communities[0]?.nome ?? ''
+  const n = totalPros.value
+  const qtd = n > 0 ? `${n} ${n === 1 ? 'profissional' : 'profissionais'}` : ''
+  return [qtd, lugar ? `${lugar} e arredores` : ''].filter(Boolean).join(' · ') || 'Encontre quem resolve na comunidade'
+})
 
 const CATEGORY_META: Record<string, { icon: string; color: string }> = {
   'Todos':       { icon: '🔍', color: '#FF5E1A' },

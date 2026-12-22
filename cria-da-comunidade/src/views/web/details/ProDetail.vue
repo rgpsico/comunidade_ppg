@@ -20,10 +20,11 @@
           </div>
           <div class="hero-role">{{ pro.role }}</div>
           <div class="hero-meta">
-            <span>⭐ {{ pro.stars }} ({{ pro.reviews }})</span>
-            <span>📍 {{ pro.dist }}</span>
-            <span class="resp-time">Responde em {{ pro.responseTime }}</span>
-            <span>Cria desde {{ pro.since }}</span>
+            <span v-if="pro.reviews > 0">⭐ {{ pro.stars }} ({{ pro.reviews }} {{ pro.reviews === 1 ? 'avaliação' : 'avaliações' }})</span>
+            <span v-else>Ainda sem avaliações</span>
+            <span v-if="pro.dist">📍 {{ pro.dist }}</span>
+            <span v-if="temHistorico && pro.responseTime" class="resp-time">Responde em {{ pro.responseTime }}</span>
+            <span v-if="pro.since">Cria desde {{ pro.since }}</span>
           </div>
         </div>
         <div class="hero-quick">
@@ -34,26 +35,21 @@
     </div>
 
     <!-- Stats -->
-    <div class="stats-row">
-      <div class="stat-cell">
+    <div v-if="statsVisiveis" class="stats-row">
+      <div v-if="pro.reviews > 0" class="stat-cell">
         <div class="sn" style="color: var(--yellow)">{{ pro.stars }}</div>
         <div class="sl">avaliação</div>
         <div class="ss">estrelas</div>
       </div>
-      <div class="stat-cell">
+      <div v-if="(pro.attendances ?? 0) > 0" class="stat-cell">
         <div class="sn">{{ pro.attendances }}</div>
         <div class="sl">atendimentos</div>
         <div class="ss">realizados</div>
       </div>
-      <div class="stat-cell">
+      <div v-if="pro.yearsActive" class="stat-cell">
         <div class="sn" style="color: var(--green)">{{ pro.yearsActive }}</div>
         <div class="sl">anos</div>
         <div class="ss">na quebrada</div>
-      </div>
-      <div class="stat-cell">
-        <div class="sn" style="color: var(--orange)">98%</div>
-        <div class="sl">satisfação</div>
-        <div class="ss">dos clientes</div>
       </div>
     </div>
 
@@ -151,11 +147,11 @@
               <span class="info-k">A partir de</span>
               <span class="info-v orange">R$ {{ pro.price }}</span>
             </div>
-            <div class="info-row" v-if="pro.responseTime">
+            <div class="info-row" v-if="temHistorico && pro.responseTime">
               <span class="info-k">Resposta</span>
               <span class="info-v green">{{ pro.responseTime }}</span>
             </div>
-            <div class="info-row">
+            <div class="info-row" v-if="(pro.attendances ?? 0) > 0">
               <span class="info-k">Atendimentos</span>
               <span class="info-v">{{ pro.attendances }}</span>
             </div>
@@ -173,6 +169,10 @@ import AvaliacaoSection from '../../../components/ui/AvaliacaoSection.vue'
 
 const ui = useUiStore()
 const pro = computed(() => ui.selectedPro)
+
+// Métricas do perfil só aparecem com dado real por trás (sem "98%" fixo, sem estrela de quem não foi avaliado)
+const temHistorico = computed(() => (pro.value?.attendances ?? 0) > 0 || (pro.value?.reviews ?? 0) > 0)
+const statsVisiveis = computed(() => !!pro.value && ((pro.value.reviews ?? 0) > 0 || (pro.value.attendances ?? 0) > 0 || !!pro.value.yearsActive))
 
 const activeTab = ref('Sobre')
 const tabs = ['Sobre', 'Serviços', 'Galeria', 'Avaliações', 'Agenda']

@@ -248,6 +248,26 @@ export interface Configuracao {
   cor_muted: string
   listagem_tipo: 'grade' | 'lista'
   itens_por_pagina: number
+  email_contato?: string | null
+  facebook_url?: string | null
+  instagram_url?: string | null
+  sobre_texto?: string | null
+}
+
+/** Números reais do portal (GET /estatisticas). */
+export interface Estatisticas {
+  profissionais: number
+  lojas: number
+  projetos: number
+  vagas: number
+  vagas_hoje: number
+  vagas_urgentes: number
+  vagas_por_tipo: Record<string, number> | []
+  vaga_validade_dias: number
+  eventos: number
+  eventos_mes: number
+  avaliacoes: number
+  avaliacao_media: number
 }
 
 export interface Chamado {
@@ -384,6 +404,6 @@ export type WebView =
   | 'chamados' | 'futebol' | 'cadastroPro' | 'mototaxis' | 'mototaxiCadastro' | 'mototaxiPainel'
   | 'proDetail' | 'eventDetail' | 'projDetail' | 'vagaDetail' | 'lojaDetail' | 'artigoDetail' | 'informativoDetail'
   | 'produtoDetail' | 'chamadoDetail' | 'peladaDetail'
-  | 'login' | 'perfil' | 'curriculos'
+  | 'login' | 'perfil' | 'curriculos' | 'sobre'
 
 export type MobileScreen = 'home' | 'buscar' | 'postar' | 'msg' | 'perfil'

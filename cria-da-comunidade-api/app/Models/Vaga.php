@@ -52,4 +52,14 @@ class Vaga extends Model
     {
         return $this->hasMany(VagaBeneficio::class)->orderBy('ordem');
     }
+
+    /** Dias que uma vaga fica no ar depois de publicada (depois disso some da lista pública). */
+    public const VALIDADE_DIAS = 30;
+
+    /** Vagas ativas e publicadas dentro da validade. */
+    public function scopeVigentes($query)
+    {
+        return $query->where('ativa', true)
+            ->where('created_at', '>=', now()->subDays(self::VALIDADE_DIAS));
+    }
 }

@@ -29,6 +29,7 @@ class AnalyticsWidget extends Widget
         'vagaDetail'    => 'Detalhe de vaga',
         'login'         => 'Login',
         'perfil'        => 'Perfil do usuário',
+        'artigoDetail'  => 'Leitura de artigo',
     ];
 
     public function getViewData(): array
@@ -55,6 +56,17 @@ class AnalyticsWidget extends Widget
             ->groupBy('entity_id', 'entity_name')
             ->orderByDesc('clicks')
             ->limit(8)
+            ->get();
+
+        // ── Artigos mais lidos (desde que a contagem começou) ──────────────────
+        // leituras = aberturas; leitores = pessoas diferentes (sessão do navegador)
+        $topArtigos = AnalyticsEvent::query()
+            ->where('type', 'click')
+            ->where('entity_type', 'artigo')
+            ->selectRaw('entity_id, max(entity_name) as entity_name, count(*) as leituras, count(distinct session_id) as leitores, max(created_at) as ultima')
+            ->groupBy('entity_id')
+            ->orderByDesc('leitores')
+            ->limit(10)
             ->get();
 
         // ── Top telas visitadas ────────────────────────────────────────────────
@@ -91,7 +103,7 @@ class AnalyticsWidget extends Widget
 
         return compact(
             'totalViews', 'totalSessions', 'totalClicks',
-            'topPros', 'topScreens', 'clicksByType', 'dailyViews'
+            'topPros', 'topScreens', 'clicksByType', 'dailyViews', 'topArtigos'
         );
     }
 }

@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\PeladaController;
 use App\Http\Controllers\Api\QuadraController;
 use App\Http\Controllers\Api\CadastroProfissionalController;
 use App\Http\Controllers\Api\MototaxiController;
+use App\Http\Controllers\Api\EstatisticaController;
 use Illuminate\Support\Facades\Route;
 
 // Analytics — pública (user_id preenchido quando há token válido)
@@ -52,6 +53,7 @@ Route::get('{tipo}/{id}/comentarios', [ComentarioController::class, 'index'])->w
 // Patrocinador e configurações — públicas
 Route::get('patrocinador-ativo', [PatrocinadorController::class, 'ativo']);
 Route::get('configuracoes',      [ConfiguracaoController::class, 'index']);
+Route::get('estatisticas',       [EstatisticaController::class, 'index']);
 
 // Chamados Comunitários
 Route::get('chamados',                         [ChamadoController::class, 'index']);

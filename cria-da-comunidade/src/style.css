@@ -96,6 +96,11 @@ input, textarea { font-family: inherit; }
 
 .fade-up { animation: fade-up 0.3s ease forwards; }
 
+/* Bloco de carregamento (skeleton) usado enquanto os dados não chegam */
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.sk-card { height: 220px; border-radius: var(--radius-lg, 18px); background: var(--card-2, #FFF5EA); animation: skeleton-pulse 1.4s ease-in-out infinite; }
+.sk-card.baixo { height: 88px; }
+
 .eyebrow {
   font-family: var(--body);
   font-size: 11px;

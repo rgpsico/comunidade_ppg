@@ -13,6 +13,7 @@
         <Transition name="view" mode="out-in">
           <component :is="currentView" :key="ui.activeView" />
         </Transition>
+        <AppFooter />
       </main>
     </div>
   </div>
@@ -27,6 +28,9 @@ import { useDataStore } from './stores/data'
 import { useAuthStore } from './stores/auth'
 import AppSidebar from './components/layout/AppSidebar.vue'
 import AppTopbar from './components/layout/AppTopbar.vue'
+import AppFooter from './components/layout/AppFooter.vue'
+import SobreView from './views/web/SobreView.vue'
+import type { WebView } from './types'
 import HomeView from './views/web/HomeView.vue'
 import ProsView from './views/web/ProsView.vue'
 import EventosView from './views/web/EventosView.vue'
@@ -62,6 +66,7 @@ const auth = useAuthStore()
 
 const views = {
   inicio: HomeView,
+  sobre: SobreView,
   profissionais: ProsView,
   eventos: EventosView,
   projetos: ProjetosView,
@@ -98,6 +103,22 @@ function mototaxiViewFor(path: string): 'mototaxis' | 'mototaxiCadastro' | 'moto
   const m = path.match(/^(?:\/[a-z0-9_-]+)?\/mototaxi(?:\/(cadastro)|\/(painel)\/[A-Za-z0-9]+)?\/?$/)
   if (!m) return null
   return m[1] ? 'mototaxiCadastro' : m[2] ? 'mototaxiPainel' : 'mototaxis'
+}
+
+// Páginas de lista: /profissionais, /vagas, /artigos... (com ou sem o slug da comunidade na frente).
+// Sem isso, abrir o link direto (ou compartilhado) caía na página inicial.
+const LISTAS: Record<string, WebView> = {
+  profissionais: 'profissionais', eventos: 'eventos', vagas: 'vagas', lojas: 'lojas',
+  projetos: 'projetos', artigos: 'artigos', informativos: 'informativos', chamados: 'chamados',
+  curriculos: 'curriculos', futebol: 'futebol', sobre: 'sobre', inicio: 'inicio', login: 'login',
+}
+function listaViewFor(path: string): WebView | null {
+  const m = path.match(/^(?:\/[a-z0-9_-]+)?\/([a-z]+)\/?$/)
+  if (!m) return null
+  const v = LISTAS[m[1]]
+  if (!v) return null
+  // "/{slug}" sozinho (ex.: /pavao) não é lista: só vale se o 1º segmento não for a própria lista
+  return v
 }
 
 function resolveDeepLink() {
@@ -231,6 +252,10 @@ function resolveDeepLink() {
     const ev = data.events.find(e => e.id === eventoId)
     if (ev) { ui.openEvent(ev); return }
   }
+
+  // Lista (ou detalhe que não existe mais): abre a página da lista certa, não a inicial
+  const lista = listaViewFor(path) ?? listaViewFor(path.replace(/\/[^/]+\/?$/, ''))
+  if (lista) ui.activeView = lista
 }
 
 // Aplica variáveis CSS da configuração visual dinamicamente
@@ -255,6 +280,7 @@ onMounted(async () => {
   const mototaxiRapido = mototaxiViewFor(window.location.pathname)
   if (mototaxiRapido && mototaxiRapido !== 'mototaxis') ui.activeView = mototaxiRapido
   else if (/^(?:\/[a-z0-9_-]+)?\/cadastro\/?$/.test(window.location.pathname)) ui.activeView = 'cadastroPro'
+  else { const l = listaViewFor(window.location.pathname); if (l) ui.activeView = l }
 
   // Carrega comunidades e usuário em paralelo
   await Promise.all([data.fetchComunidades(), auth.fetchMe()])
@@ -295,6 +321,7 @@ onMounted(async () => {
     else if (p.startsWith('/projetos') && !p.match(/\/\d+/)) ui.activeView = 'projetos'
     else if (p.startsWith('/artigos') && !p.match(/\/[a-z0-9_-]+/)) ui.activeView = 'artigos'
     else if (p.startsWith('/curriculos')) ui.activeView = 'curriculos'
+    else if (p.startsWith('/sobre')) ui.activeView = 'sobre'
     else if (p.match(/^\/futebol\/(\d+)/)) {
       ui.selectedPeladaId = Number(p.match(/^\/futebol\/(\d+)/)![1])
       ui.activeView = 'peladaDetail'
