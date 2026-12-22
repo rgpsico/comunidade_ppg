@@ -29,6 +29,9 @@
     <!-- Corpo HTML -->
     <article class="artigo-corpo" v-html="artigo.corpo" />
 
+    <!-- Lojas e profissionais da comunidade -->
+    <VitrineCarrossel />
+
     <!-- Avaliações e comentários -->
     <div class="artigo-interacoes">
       <AvaliacaoSection tipo="artigos" :id="artigo.id" />
@@ -40,6 +43,7 @@
 import { computed } from 'vue'
 import { useUiStore } from '../../../stores/ui'
 import AvaliacaoSection from '../../../components/ui/AvaliacaoSection.vue'
+import VitrineCarrossel from '../../../components/ui/VitrineCarrossel.vue'
 
 const ui = useUiStore()
 const artigo = computed(() => ui.selectedArtigo)

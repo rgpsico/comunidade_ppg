@@ -70,7 +70,7 @@
     <section class="section">
       <div class="section-head">
         <div>
-          <div class="eyebrow">👑 destaque premium</div>
+          <div class="eyebrow">{{ temPremium ? '👑 destaque premium' : '🤝 da comunidade' }}</div>
           <h2 class="section-title display">Profissionais <span class="text-gradient-orange">em destaque</span></h2>
         </div>
         <div class="section-actions">
@@ -96,8 +96,27 @@
       </div>
       <div v-else-if="!data.loading" class="premium-empty">
         <div class="pe-icon">👑</div>
-        <p>Nenhum profissional premium nesta categoria.</p>
+        <p>Nenhum profissional nesta categoria ainda.</p>
         <button class="link-btn" @click="ui.goTo('profissionais')">Ver todos os profissionais →</button>
+      </div>
+    </section>
+
+    <!-- Lojas da comunidade -->
+    <section v-if="lojasHome.length > 0" class="section">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">🛍️ compre perto de casa</div>
+          <h2 class="section-title display">Lojas <span class="text-gradient-orange">da comunidade</span></h2>
+        </div>
+        <button class="link-btn" @click="ui.goTo('lojas')">Ver todas →</button>
+      </div>
+      <div class="lojas-home-grid">
+        <LojaCard
+          v-for="loja in lojasHome"
+          :key="loja.id"
+          :loja="loja"
+          @click="ui.openLoja(loja)"
+        />
       </div>
     </section>
 
@@ -255,6 +274,7 @@ import { useUiStore } from '../../stores/ui'
 import { useDataStore } from '../../stores/data'
 import PatrocinadorBanner from '../../components/ui/PatrocinadorBanner.vue'
 import ProCard from '../../components/ui/ProCard.vue'
+import LojaCard from '../../components/ui/LojaCard.vue'
 import EventCard from '../../components/ui/EventCard.vue'
 import ProjectCard from '../../components/ui/ProjectCard.vue'
 import VagaCard from '../../components/ui/VagaCard.vue'
@@ -265,8 +285,17 @@ const data = useDataStore()
 const activeCat = ref('Todos')
 const proCategories = ['Todos', 'Beleza', 'Construção', 'Casa', 'Transporte']
 
-// Home: apenas premium
-const premiumPros = computed(() => data.pros.filter(p => p.isPremium))
+// Home: premium primeiro; quando não houver premium suficiente, os demais completam a área (a home nunca fica vazia)
+const premiumPros = computed(() => [
+  ...data.pros.filter(p => p.isPremium),
+  ...data.pros.filter(p => !p.isPremium),
+])
+const temPremium = computed(() => data.pros.some(p => p.isPremium))
+
+// Lojas na home: verificadas primeiro, até 4
+const lojasHome = computed(() =>
+  [...data.lojas].sort((a, b) => Number(!!b.verificado) - Number(!!a.verificado)).slice(0, 4)
+)
 
 // Chamados em aberto
 const chamadosAbertos = computed(() => data.chamados.filter(c => c.status === 'aberto'))
@@ -533,6 +562,8 @@ const skylineHouses = Array.from({ length: 34 }, (_, i) => {
 .qa-count { font-size: 11px; color: var(--muted); }
 
 .pros-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.lojas-home-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+@media (max-width: 1100px) and (min-width: 769px) { .lojas-home-grid { grid-template-columns: repeat(2, 1fr); } }
 .premium-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 0; }
 .premium-empty .pe-icon { font-size: 36px; opacity: 0.4; }
 .premium-empty p { font-size: 13px; color: var(--muted); }
@@ -597,6 +628,8 @@ const skylineHouses = Array.from({ length: 34 }, (_, i) => {
   .qa-icon { font-size: 20px; }
 
   .pros-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .lojas-home-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-bottom: 6px; }
+  .lojas-home-grid > * { flex: 0 0 78%; scroll-snap-align: start; }
 
   .events-grid { grid-template-columns: 1fr; }
   .events-col { display: none; }
